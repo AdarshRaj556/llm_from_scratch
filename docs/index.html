@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk to Arya · Day 1</title>
+<style>
+  * { box-sizing: border-box }
+  body { background:#090e20; color:#f4f6ff; font:17px/1.5 system-ui,sans-serif;
+    margin:auto; max-width:760px; padding:clamp(16px,4vw,36px) }
+  header, footer, form { display:flex; gap:12px; align-items:center; justify-content:space-between }
+  a, strong, .reply { color:#6effd6 }
+  a { text-underline-offset:4px }
+  header { font-weight:bold }
+  small, p, footer { color:#b5c0da }
+  h1 { margin:0; font-size:clamp(36px,6vw,52px); letter-spacing:-.05em }
+  .orb { width:72px; height:72px; border-radius:50%; background:linear-gradient(140deg,#baffe0,#34f4d6,#3399fb);
+    box-shadow:0 0 32px #56f8ea50; color:#0a1632; display:grid; place-items:center;
+    font:bold 23px monospace; margin:36px 0 16px }
+  section { padding:20px; background:#121b34; border:1px solid #294061; border-radius:18px; margin:22px 0 }
+  #chat { height:clamp(145px,30vh,360px); overflow:auto; overflow-wrap:anywhere; white-space:pre-wrap }
+  #chat div { margin-bottom:12px }
+  label { display:block; margin-bottom:8px; font-size:15px }
+  input,button { border-radius:10px; padding:12px; font:inherit }
+  input { color:white; background:#090e20; border:1px solid #506489; min-width:0; flex:1 }
+  button { background:#6effd6; color:#090e20; border:none; cursor:pointer; font-weight:bold }
+  button:disabled { opacity:.6 }
+  footer { font-size:14px; flex-wrap:wrap }
+  .reply { font-family:monospace }
+</style>
+<header><strong>&lt;/&gt; bytes.iitd</strong><small>Raising Arya · Day 1</small></header>
+<main>
+  <div class="orb" aria-hidden="true">•ᴗ•</div>
+  <h1>Talk to Arya</h1>
+  <strong>ARYA-nano 0.1</strong> · Newborn
+  <p>Arya hasn’t learned any words yet. She ignores the prompt and picks from 73 symbols at random. Each one has the same chance.</p>
+  <section>
+    <div id="chat" role="log" aria-label="Conversation"></div>
+    <label for="length">Reply length in characters (1–500)
+      <input id="length" form="chatForm" type="number" value="200" min="1" max="500" required>
+    </label>
+    <form id="chatForm">
+      <input id="prompt" aria-label="Your message" placeholder="Hello, Arya!" maxlength="500" required>
+      <button>Send</button>
+    </form>
+  </section>
+</main>
+<footer><span>Confusion score · <strong id="score"></strong></span>
+  <a href="https://github.com/AdarshRaj556/llm_from_scratch">View Python source</a></footer>
+<script>
+  // Same symbol order and uniform probabilities as tokenizer.py and AryaNano01.
+  const vocab = "1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,!?'\":;- \n";
+  const chat = document.querySelector("#chat");
+  const form = document.querySelector("#chatForm");
+  const promptBox = document.querySelector("#prompt");
+  const button = form.querySelector("button");
+  document.querySelector("#score").textContent = Math.log(vocab.length).toFixed(2);
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (button.disabled) return;
+    const count = Number(document.querySelector("#length").value);
+    const user = document.createElement("div");
+    user.textContent = "You: " + promptBox.value;
+    const reply = document.createElement("div");
+    reply.className = "reply";
+    reply.textContent = "Arya: ";
+    chat.append(user, reply);
+    promptBox.value = "";
+    button.disabled = true;
+    for (let i = 0; i < count; i++) {
+      reply.textContent += vocab[Math.floor(Math.random() * vocab.length)];
+      chat.scrollTop = chat.scrollHeight;
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+    button.disabled = false;
+  });
+</script>
+</html>
